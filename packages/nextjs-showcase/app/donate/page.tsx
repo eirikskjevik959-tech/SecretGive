@@ -11,8 +11,7 @@ const CONTRACT_ADDRESS = '0xB4e16D8387D3d0De9e88720184992f107926eD96';
 const CONTRACT_ABI = [
   "function submitDonation(bytes32 encryptedAmount, bytes proof) external",
   "function getMyDonation() external view returns (bytes32)",
-  "function hasDonated(address) external view returns (bool)",
-  "function totalDonors() external view returns (uint256)"
+  "function hasDonated(address) external view returns (bool)"
 ];
 
 // FHEVM configuration
@@ -46,8 +45,6 @@ export default function DonatePage() {
   const [decryptError, setDecryptError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
   
-  const [totalDonors, setTotalDonors] = useState<number | null>(null);
-  
   const isInitializingRef = useRef(false);
 
   // Initialize FHEVM instance
@@ -77,9 +74,6 @@ export default function DonatePage() {
 
         setFhevmInstance(instance);
         console.log('✅ FHEVM initialized successfully');
-        
-        // Load total donors
-        await loadTotalDonors();
       } catch (e: any) {
         setInitError(e.message);
         console.error('❌ FHEVM init failed:', e);
@@ -91,20 +85,6 @@ export default function DonatePage() {
 
     initFhevm();
   }, [isConnected, address, walletClient, fhevmInstance]);
-
-  // Load total donors count
-  const loadTotalDonors = async () => {
-    if (!walletClient) return;
-    
-    try {
-      const provider = new BrowserProvider(walletClient as any);
-      const contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
-      const count = await contract.totalDonors();
-      setTotalDonors(Number(count));
-    } catch (e) {
-      console.error('Failed to load total donors:', e);
-    }
-  };
 
   // Submit encrypted donation
   const handleSubmitDonation = async () => {
@@ -156,9 +136,6 @@ export default function DonatePage() {
           return prev - 1;
         });
       }, 1000);
-      
-      // Reload total donors
-      await loadTotalDonors();
     } catch (e: any) {
       setSubmitError(e.message || 'Failed to submit donation');
       console.error('❌ Submit error:', e);
@@ -296,16 +273,6 @@ export default function DonatePage() {
           </Link>
           <ConnectButton />
         </div>
-
-        {/* Stats */}
-        {totalDonors !== null && (
-          <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl text-center">
-              <p className="text-4xl font-bold text-purple-600 mb-2">{totalDonors}</p>
-              <p className="text-gray-600 dark:text-gray-400">Total Anonymous Donors</p>
-            </div>
-          </div>
-        )}
 
         {/* Main Card */}
         <div className="max-w-2xl mx-auto">
